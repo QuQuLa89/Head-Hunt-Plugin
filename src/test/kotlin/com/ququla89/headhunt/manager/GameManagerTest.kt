@@ -105,17 +105,14 @@ class GameManagerTest {
     private fun createManager(teamManager: TeamManager = TeamManager()): GameManager =
         GameManager(FakeTreasureCatalog(setOf(treasureOne, treasureTwo)), teamManager)
 
-    private fun populatedTeams(): TeamManager =
-        TeamManager().apply {
-            create("alpha")
-            create("beta")
-            addMember("alpha", UUID.randomUUID())
-            addMember("beta", UUID.randomUUID())
-        }
+    private fun populatedTeams(): TeamManager = TeamManager().apply {
+        create("alpha")
+        create("beta")
+        addMember("alpha", UUID.randomUUID())
+        addMember("beta", UUID.randomUUID())
+    }
 
-    private class FakeTreasureCatalog(
-        private val ids: Set<UUID>,
-    ) : TreasureCatalog {
+    private class FakeTreasureCatalog(private val ids: Set<UUID>) : TreasureCatalog {
         override val size: Int = ids.size
 
         override fun contains(id: UUID): Boolean = id in ids

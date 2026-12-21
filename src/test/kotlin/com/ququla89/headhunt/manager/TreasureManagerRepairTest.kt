@@ -149,10 +149,7 @@ class TreasureManagerRepairTest {
         assertEquals(0, manager.size)
     }
 
-    private fun writeDuplicateYaml(
-        firstId: UUID,
-        secondId: UUID,
-    ): Path {
+    private fun writeDuplicateYaml(firstId: UUID, secondId: UUID): Path {
         val dataFile = tempDirectory.resolve("treasures.yml")
         Files.writeString(
             dataFile,
@@ -173,20 +170,13 @@ class TreasureManagerRepairTest {
         return dataFile
     }
 
-    private fun mockWorld(name: String): World =
-        mock(World::class.java).apply {
-            `when`(this.name).thenReturn(name)
-            `when`(minHeight).thenReturn(-64)
-            `when`(maxHeight).thenReturn(320)
-        }
+    private fun mockWorld(name: String): World = mock(World::class.java).apply {
+        `when`(this.name).thenReturn(name)
+        `when`(minHeight).thenReturn(-64)
+        `when`(maxHeight).thenReturn(320)
+    }
 
-    private fun mockSkullBlock(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
-        markerId: String?,
-    ): Block {
+    private fun mockSkullBlock(world: World, x: Int, y: Int, z: Int, markerId: String?): Block {
         val pdc = mock(PersistentDataContainer::class.java)
         `when`(pdc.get(key, PersistentDataType.STRING)).thenReturn(markerId)
         val skull = mock(Skull::class.java)
