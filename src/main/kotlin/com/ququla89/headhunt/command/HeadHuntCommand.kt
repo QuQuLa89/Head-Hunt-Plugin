@@ -25,10 +25,7 @@ class HeadHuntCommand(
 ) : BasicCommand {
     private val pendingDeleteConfirmations: MutableMap<String, Long> = mutableMapOf()
 
-    override fun execute(
-        commandSourceStack: CommandSourceStack,
-        args: Array<String>,
-    ) {
+    override fun execute(commandSourceStack: CommandSourceStack, args: Array<String>) {
         val sender = commandSourceStack.sender
         if (args.isEmpty()) {
             sendUsage(sender)
@@ -53,15 +50,15 @@ class HeadHuntCommand(
         sender.sendMessage(PREFIX + "/headhunt <setmode|start|reset|stop|list|deleteall|validate|repair|team> ...")
     }
 
-    override fun canUse(sender: CommandSender): Boolean = sender.hasPermission("headhunt.use") || sender.hasPermission("headhunt.admin")
+    override fun canUse(sender: CommandSender): Boolean =
+        sender.hasPermission("headhunt.use") || sender.hasPermission("headhunt.admin")
 
-    private fun requireAdmin(sender: CommandSender): Boolean =
-        if (!sender.hasPermission("headhunt.admin")) {
-            sender.sendMessage(PREFIX + "この操作を行う権限がありません。")
-            false
-        } else {
-            true
-        }
+    private fun requireAdmin(sender: CommandSender): Boolean = if (!sender.hasPermission("headhunt.admin")) {
+        sender.sendMessage(PREFIX + "この操作を行う権限がありません。")
+        false
+    } else {
+        true
+    }
 
     private fun requirePlayer(sender: CommandSender): Player? {
         if (sender !is Player) {
@@ -79,10 +76,7 @@ class HeadHuntCommand(
         return true
     }
 
-    private fun resolveTargetPlayer(
-        sender: CommandSender,
-        targetName: String?,
-    ): Player? {
+    private fun resolveTargetPlayer(sender: CommandSender, targetName: String?): Player? {
         if (targetName != null) {
             val target = Bukkit.getPlayer(targetName)
             if (target == null) {
@@ -96,10 +90,7 @@ class HeadHuntCommand(
 
     // ---- setmode ----
 
-    private fun handleSetMode(
-        sender: CommandSender,
-        args: Array<out String>,
-    ) {
+    private fun handleSetMode(sender: CommandSender, args: Array<out String>) {
         if (!requireAdmin(sender)) return
         val player = requirePlayer(sender) ?: return
         when (args.getOrNull(1)?.lowercase()) {
@@ -125,10 +116,7 @@ class HeadHuntCommand(
 
     // ---- start ----
 
-    private fun handleStart(
-        sender: CommandSender,
-        args: Array<out String>,
-    ) {
+    private fun handleStart(sender: CommandSender, args: Array<out String>) {
         if (!requireAdmin(sender)) return
         val mode =
             when (args.getOrNull(1)?.lowercase()) {
@@ -242,10 +230,7 @@ class HeadHuntCommand(
 
     // ---- deleteall ----
 
-    private fun handleDeleteAll(
-        sender: CommandSender,
-        args: Array<out String>,
-    ) {
+    private fun handleDeleteAll(sender: CommandSender, args: Array<out String>) {
         if (!requireAdmin(sender)) return
         if (gameManager.isRunning) {
             sender.sendMessage(PREFIX + "イベント進行中はdeleteallを実行できません。先に /headhunt stop を実行してください。")
@@ -332,10 +317,7 @@ class HeadHuntCommand(
 
     // ---- team ----
 
-    private fun handleTeam(
-        sender: CommandSender,
-        args: Array<out String>,
-    ) {
+    private fun handleTeam(sender: CommandSender, args: Array<out String>) {
         when (args.getOrNull(1)?.lowercase()) {
             "create" -> handleTeamCreate(sender, args)
             "join" -> handleTeamJoin(sender, args)
@@ -347,10 +329,7 @@ class HeadHuntCommand(
         }
     }
 
-    private fun requireTeamNameArg(
-        sender: CommandSender,
-        args: Array<out String>,
-    ): String? {
+    private fun requireTeamNameArg(sender: CommandSender, args: Array<out String>): String? {
         val name = args.getOrNull(2)
         if (name.isNullOrBlank()) {
             sender.sendMessage(PREFIX + "チーム名を指定してください。")
@@ -367,10 +346,7 @@ class HeadHuntCommand(
         return true
     }
 
-    private fun handleTeamCreate(
-        sender: CommandSender,
-        args: Array<out String>,
-    ) {
+    private fun handleTeamCreate(sender: CommandSender, args: Array<out String>) {
         if (!requireAdmin(sender)) return
         if (!requireTeamsUnlocked(sender)) return
         val name = requireTeamNameArg(sender, args) ?: return
@@ -381,10 +357,7 @@ class HeadHuntCommand(
         sender.sendMessage(PREFIX + "チーム " + name + " を作成しました。")
     }
 
-    private fun handleTeamJoin(
-        sender: CommandSender,
-        args: Array<out String>,
-    ) {
+    private fun handleTeamJoin(sender: CommandSender, args: Array<out String>) {
         if (!requireAdmin(sender)) return
         if (!requireTeamsUnlocked(sender)) return
         val name = requireTeamNameArg(sender, args) ?: return
@@ -403,10 +376,7 @@ class HeadHuntCommand(
         sender.sendMessage(PREFIX + target.name + " をチーム " + name + " に参加させました。")
     }
 
-    private fun handleTeamLeave(
-        sender: CommandSender,
-        args: Array<out String>,
-    ) {
+    private fun handleTeamLeave(sender: CommandSender, args: Array<out String>) {
         if (!requireAdmin(sender)) return
         if (!requireTeamsUnlocked(sender)) return
         val target = resolveTargetPlayer(sender, args.getOrNull(2)) ?: return
@@ -417,10 +387,7 @@ class HeadHuntCommand(
         sender.sendMessage(PREFIX + target.name + " をチームから離脱させました。")
     }
 
-    private fun handleTeamDelete(
-        sender: CommandSender,
-        args: Array<out String>,
-    ) {
+    private fun handleTeamDelete(sender: CommandSender, args: Array<out String>) {
         if (!requireAdmin(sender)) return
         if (!requireTeamsUnlocked(sender)) return
         val name = requireTeamNameArg(sender, args) ?: return
@@ -447,10 +414,7 @@ class HeadHuntCommand(
         }
     }
 
-    private fun handleTeamInfo(
-        sender: CommandSender,
-        args: Array<out String>,
-    ) {
+    private fun handleTeamInfo(sender: CommandSender, args: Array<out String>) {
         if (!requireUse(sender)) return
         val name = args.getOrNull(2)
         val team =
@@ -471,17 +435,18 @@ class HeadHuntCommand(
         sender.sendMessage("メンバー: " + formatMemberNames(team))
     }
 
-    override fun suggest(
-        commandSourceStack: CommandSourceStack,
-        args: Array<String>,
-    ): Collection<String> {
+    override fun suggest(commandSourceStack: CommandSourceStack, args: Array<String>): Collection<String> {
         val sender = commandSourceStack.sender
         val isAdmin = sender.hasPermission("headhunt.admin")
         val canUse = sender.hasPermission("headhunt.use") || isAdmin
         return when (args.size) {
             1 -> {
                 buildList {
-                    if (isAdmin) addAll(listOf("setmode", "start", "reset", "stop", "list", "deleteall", "validate", "repair"))
+                    if (isAdmin) {
+                        addAll(
+                            listOf("setmode", "start", "reset", "stop", "list", "deleteall", "validate", "repair"),
+                        )
+                    }
                     if (canUse) add("team")
                 }.filter { it.startsWith(args[0], ignoreCase = true) }
             }

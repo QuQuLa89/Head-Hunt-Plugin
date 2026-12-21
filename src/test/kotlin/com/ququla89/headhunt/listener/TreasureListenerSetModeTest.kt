@@ -93,20 +93,17 @@ class TreasureListenerSetModeTest {
         verify(treasures, never()).register(location)
     }
 
-    private fun mockAdminPlayer(): Player =
-        mock(Player::class.java).apply {
-            `when`(uniqueId).thenReturn(UUID.randomUUID())
-            `when`(hasPermission("headhunt.admin")).thenReturn(true)
-        }
+    private fun mockAdminPlayer(): Player = mock(Player::class.java).apply {
+        `when`(uniqueId).thenReturn(UUID.randomUUID())
+        `when`(hasPermission("headhunt.admin")).thenReturn(true)
+    }
 
-    private fun mockSkullBlock(location: Location): Block =
-        mock(Block::class.java).apply {
-            `when`(state).thenReturn(mock(Skull::class.java))
-            `when`(this.location).thenReturn(location)
-        }
+    private fun mockSkullBlock(location: Location): Block = mock(Block::class.java).apply {
+        `when`(state).thenReturn(mock(Skull::class.java))
+        `when`(this.location).thenReturn(location)
+    }
 
-    private fun mockItem(material: Material): ItemStack =
-        mock(ItemStack::class.java).apply {
-            `when`(type).thenReturn(material)
-        }
+    private fun mockItem(material: Material): ItemStack = mock(ItemStack::class.java).apply {
+        `when`(type).thenReturn(material)
+    }
 }

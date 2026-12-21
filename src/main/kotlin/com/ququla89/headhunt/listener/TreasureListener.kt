@@ -26,10 +26,7 @@ import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.inventory.EquipmentSlot
 import java.util.UUID
 
-class TreasureListener(
-    private val treasureManager: TreasureManager,
-    private val gameManager: GameManager,
-) : Listener {
+class TreasureListener(private val treasureManager: TreasureManager, private val gameManager: GameManager) : Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     fun onInteract(event: PlayerInteractEvent) {
         if (event.hand != EquipmentSlot.HAND) return
@@ -105,10 +102,7 @@ class TreasureListener(
         }
     }
 
-    private fun handleFind(
-        player: Player,
-        treasureId: UUID,
-    ) {
+    private fun handleFind(player: Player, treasureId: UUID) {
         when (val outcome = gameManager.onTreasureFound(player.uniqueId, treasureId)) {
             is FindOutcome.NotInTeam -> {
                 player.sendMessage(PREFIX + "§cチームに参加してください。")
@@ -138,10 +132,7 @@ class TreasureListener(
         }
     }
 
-    private fun announceCompletion(
-        finder: Player,
-        winnerTeamName: String?,
-    ) {
+    private fun announceCompletion(finder: Player, winnerTeamName: String?) {
         val message =
             if (winnerTeamName != null) {
                 PREFIX + "§b${finder.name} §aさんがすべての宝を発見し、§b$winnerTeamName §aチームの勝利です！"

@@ -141,7 +141,12 @@ class TreasureManagerTest {
 
         val issues = manager.validateAll()
         assertEquals(5, issues.size)
-        assertEquals(setOf(dupB, unloadedId, outOfRangeId, nonSkullId, mismatchId), issues.map { it.treasure.id }.toSet())
+        assertEquals(
+            setOf(dupB, unloadedId, outOfRangeId, nonSkullId, mismatchId),
+            issues.map {
+                it.treasure.id
+            }.toSet(),
+        )
     }
 
     @Test
@@ -205,20 +210,13 @@ class TreasureManagerTest {
         assertTrue(manager.contains(updateFailId))
     }
 
-    private fun mockWorld(name: String): World =
-        mock(World::class.java).apply {
-            `when`(this.name).thenReturn(name)
-            `when`(minHeight).thenReturn(-64)
-            `when`(maxHeight).thenReturn(320)
-        }
+    private fun mockWorld(name: String): World = mock(World::class.java).apply {
+        `when`(this.name).thenReturn(name)
+        `when`(minHeight).thenReturn(-64)
+        `when`(maxHeight).thenReturn(320)
+    }
 
-    private fun mockSkullBlock(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
-        markerId: String?,
-    ): Block {
+    private fun mockSkullBlock(world: World, x: Int, y: Int, z: Int, markerId: String?): Block {
         val pdc = mock(PersistentDataContainer::class.java)
         `when`(pdc.get(key, PersistentDataType.STRING)).thenReturn(markerId)
         val skull = mock(Skull::class.java)

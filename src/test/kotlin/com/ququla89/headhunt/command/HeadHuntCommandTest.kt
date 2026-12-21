@@ -74,15 +74,13 @@ class HeadHuntCommandTest {
         verify(game, never()).start(GameMode.SOLO, TeamMode.SHARED)
     }
 
-    private fun mockAdminPlayer(): Player =
-        mock(Player::class.java).apply {
-            `when`(uniqueId).thenReturn(UUID.randomUUID())
-            `when`(hasPermission("headhunt.admin")).thenReturn(true)
-            `when`(hasPermission("headhunt.use")).thenReturn(true)
-        }
+    private fun mockAdminPlayer(): Player = mock(Player::class.java).apply {
+        `when`(uniqueId).thenReturn(UUID.randomUUID())
+        `when`(hasPermission("headhunt.admin")).thenReturn(true)
+        `when`(hasPermission("headhunt.use")).thenReturn(true)
+    }
 
-    private fun stackOf(player: Player): CommandSourceStack =
-        mock(CommandSourceStack::class.java).apply {
-            `when`(sender).thenReturn(player)
-        }
+    private fun stackOf(player: Player): CommandSourceStack = mock(CommandSourceStack::class.java).apply {
+        `when`(sender).thenReturn(player)
+    }
 }

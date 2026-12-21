@@ -105,25 +105,17 @@ class TreasureListenerInteractTest {
         verify(player).sendMessage("§6[HeadHunt] §r§a宝HEADの登録を解除しました。")
     }
 
-    private fun mockPlayer(
-        name: String,
-        admin: Boolean,
-    ): Player =
-        mock(Player::class.java).apply {
-            `when`(this.name).thenReturn(name)
-            `when`(uniqueId).thenReturn(UUID.randomUUID())
-            `when`(hasPermission("headhunt.admin")).thenReturn(admin)
-        }
+    private fun mockPlayer(name: String, admin: Boolean): Player = mock(Player::class.java).apply {
+        `when`(this.name).thenReturn(name)
+        `when`(uniqueId).thenReturn(UUID.randomUUID())
+        `when`(hasPermission("headhunt.admin")).thenReturn(admin)
+    }
 
-    private fun mockSkullBlock(): Block =
-        mock(Block::class.java).apply {
-            `when`(state).thenReturn(mock(Skull::class.java))
-        }
+    private fun mockSkullBlock(): Block = mock(Block::class.java).apply {
+        `when`(state).thenReturn(mock(Skull::class.java))
+    }
 
-    private fun interactEvent(
-        player: Player,
-        block: Block,
-    ): PlayerInteractEvent {
+    private fun interactEvent(player: Player, block: Block): PlayerInteractEvent {
         val item = mock(ItemStack::class.java)
         `when`(item.type).thenReturn(Material.AIR)
         return PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, item, block, BlockFace.UP, EquipmentSlot.HAND)

@@ -12,21 +12,11 @@ import java.io.File
 import java.util.UUID
 import java.util.logging.Logger
 
-data class TreasureValidationIssue(
-    val treasure: Treasure,
-    val reason: String,
-)
+data class TreasureValidationIssue(val treasure: Treasure, val reason: String)
 
-data class TreasureClearResult(
-    val removed: Int,
-    val retained: List<TreasureValidationIssue>,
-)
+data class TreasureClearResult(val removed: Int, val retained: List<TreasureValidationIssue>)
 
-data class TreasureRepairResult(
-    val repaired: Int,
-    val removed: Int,
-    val unresolved: List<TreasureValidationIssue>,
-)
+data class TreasureRepairResult(val repaired: Int, val removed: Int, val unresolved: List<TreasureValidationIssue>)
 
 class TreasureManager(
     dataFile: File,

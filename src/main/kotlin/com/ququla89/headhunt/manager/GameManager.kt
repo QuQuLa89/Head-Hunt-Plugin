@@ -14,15 +14,9 @@ sealed interface FindOutcome {
 
     data object AlreadyFoundBySelf : FindOutcome
 
-    data class AlreadyFoundByTeammate(
-        val finderId: UUID,
-    ) : FindOutcome
+    data class AlreadyFoundByTeammate(val finderId: UUID) : FindOutcome
 
-    data class Found(
-        val complete: Boolean,
-        val winnerId: UUID?,
-        val winnerTeamName: String?,
-    ) : FindOutcome
+    data class Found(val complete: Boolean, val winnerId: UUID?, val winnerTeamName: String?) : FindOutcome
 }
 
 sealed interface StartError {
@@ -33,10 +27,7 @@ sealed interface StartError {
     data object NotEnoughTeams : StartError
 }
 
-class GameManager(
-    private val treasureCatalog: TreasureCatalog,
-    private val teamManager: TeamManager,
-) {
+class GameManager(private val treasureCatalog: TreasureCatalog, private val teamManager: TeamManager) {
     var state: GameState = GameState.IDLE
         private set
     var mode: GameMode? = null
@@ -63,10 +54,7 @@ class GameManager(
     val activeParticipantCount: Int
         get() = activeTeamByPlayer.size
 
-    fun setSetMode(
-        playerId: UUID,
-        enabled: Boolean,
-    ) {
+    fun setSetMode(playerId: UUID, enabled: Boolean) {
         if (enabled) {
             setModePlayers.add(playerId)
         } else {
@@ -76,10 +64,7 @@ class GameManager(
 
     fun isSetModeEnabled(playerId: UUID): Boolean = playerId in setModePlayers
 
-    fun start(
-        mode: GameMode,
-        teamMode: TeamMode,
-    ): StartError? {
+    fun start(mode: GameMode, teamMode: TeamMode): StartError? {
         if (state == GameState.RUNNING) return StartError.AlreadyRunning
         if (treasureCatalog.size == 0) return StartError.NoTreasures
 
@@ -120,10 +105,7 @@ class GameManager(
         teamFound.clear()
     }
 
-    fun onTreasureFound(
-        playerId: UUID,
-        treasureId: UUID,
-    ): FindOutcome {
+    fun onTreasureFound(playerId: UUID, treasureId: UUID): FindOutcome {
         if (state != GameState.RUNNING) return FindOutcome.GameNotRunning
         if (!treasureCatalog.contains(treasureId)) return FindOutcome.InvalidTreasure
         val currentMode = mode ?: return FindOutcome.GameNotRunning
@@ -143,11 +125,7 @@ class GameManager(
         }
     }
 
-    private fun findSolo(
-        playerId: UUID,
-        treasureId: UUID,
-        total: Int,
-    ): FindOutcome {
+    private fun findSolo(playerId: UUID, treasureId: UUID, total: Int): FindOutcome {
         val set = soloFound.getOrPut(playerId) { mutableSetOf() }
         if (treasureId in set) return FindOutcome.AlreadyFoundBySelf
         set.add(treasureId)
@@ -156,11 +134,7 @@ class GameManager(
         return FindOutcome.Found(complete, if (complete) playerId else null, null)
     }
 
-    private fun findIndividual(
-        playerId: UUID,
-        treasureId: UUID,
-        total: Int,
-    ): FindOutcome {
+    private fun findIndividual(playerId: UUID, treasureId: UUID, total: Int): FindOutcome {
         val teamName = activeTeamByPlayer[playerId] ?: return FindOutcome.NotInTeam
         val set = soloFound.getOrPut(playerId) { mutableSetOf() }
         if (treasureId in set) return FindOutcome.AlreadyFoundBySelf
@@ -172,11 +146,7 @@ class GameManager(
         return FindOutcome.Found(complete, if (complete) playerId else null, if (complete) teamName else null)
     }
 
-    private fun findShared(
-        playerId: UUID,
-        treasureId: UUID,
-        total: Int,
-    ): FindOutcome {
+    private fun findShared(playerId: UUID, treasureId: UUID, total: Int): FindOutcome {
         val teamName = activeTeamByPlayer[playerId] ?: return FindOutcome.NotInTeam
         val map = teamFound.getOrPut(teamName) { mutableMapOf() }
         val existingFinder = map[treasureId]

@@ -14,10 +14,7 @@ import java.util.UUID
 import java.util.logging.Level
 import java.util.logging.Logger
 
-class TreasureFileStore(
-    private val dataFile: File,
-    private val logger: Logger,
-) {
+class TreasureFileStore(private val dataFile: File, private val logger: Logger) {
     fun load(): LinkedHashMap<UUID, Treasure> {
         val treasures = linkedMapOf<UUID, Treasure>()
         val backupFile = File(dataFile.parentFile, dataFile.name + ".bak")
