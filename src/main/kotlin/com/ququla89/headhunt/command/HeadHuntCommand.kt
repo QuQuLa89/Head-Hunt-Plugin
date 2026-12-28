@@ -14,6 +14,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
+import java.util.UUID
 
 private const val CONFIRM_TIMEOUT_MILLIS = 30_000L
 
@@ -78,7 +79,7 @@ class HeadHuntCommand(
 
     private fun resolveTargetPlayer(sender: CommandSender, targetName: String?): Player? {
         if (targetName != null) {
-            val target = Bukkit.getPlayer(targetName)
+            val target = Bukkit.getPlayerExact(targetName)
             if (target == null) {
                 sender.sendMessage(PREFIX + "プレイヤー $targetName が見つかりません（オンラインである必要があります）。")
                 return null
@@ -86,6 +87,33 @@ class HeadHuntCommand(
             return target
         }
         return requirePlayer(sender)
+    }
+
+    private fun resolveTeamMemberForLeave(sender: CommandSender, targetName: String?): Pair<UUID, String>? {
+        if (targetName == null) {
+            val player = requirePlayer(sender) ?: return null
+            return player.uniqueId to player.name
+        }
+        val online = Bukkit.getPlayerExact(targetName)
+        if (online != null) {
+            return online.uniqueId to online.name
+        }
+        val matchedMember =
+            teamManager
+                .all()
+                .asSequence()
+                .flatMap { it.members.asSequence() }
+                .map { memberId -> memberId to Bukkit.getOfflinePlayer(memberId).name }
+                .firstOrNull { (memberId, name) ->
+                    (name != null && name.equals(targetName, ignoreCase = true)) ||
+                        memberId.toString().equals(targetName, ignoreCase = true)
+                }
+        if (matchedMember != null) {
+            val (memberId, name) = matchedMember
+            return memberId to (name ?: memberId.toString())
+        }
+        sender.sendMessage(PREFIX + "プレイヤー $targetName はオンラインまたはチーム所属メンバーに見つかりません。")
+        return null
     }
 
     // ---- setmode ----
@@ -379,12 +407,12 @@ class HeadHuntCommand(
     private fun handleTeamLeave(sender: CommandSender, args: Array<out String>) {
         if (!requireAdmin(sender)) return
         if (!requireTeamsUnlocked(sender)) return
-        val target = resolveTargetPlayer(sender, args.getOrNull(2)) ?: return
-        if (!teamManager.removeMember(target.uniqueId)) {
-            sender.sendMessage(PREFIX + target.name + " はどのチームにも所属していません。")
+        val (targetId, targetName) = resolveTeamMemberForLeave(sender, args.getOrNull(2)) ?: return
+        if (!teamManager.removeMember(targetId)) {
+            sender.sendMessage(PREFIX + targetName + " はどのチームにも所属していません。")
             return
         }
-        sender.sendMessage(PREFIX + target.name + " をチームから離脱させました。")
+        sender.sendMessage(PREFIX + targetName + " をチームから離脱させました。")
     }
 
     private fun handleTeamDelete(sender: CommandSender, args: Array<out String>) {
@@ -485,7 +513,14 @@ class HeadHuntCommand(
                     }
 
                     isAdmin && args[0].equals("team", true) && args[1].equals("leave", true) -> {
-                        Bukkit.getOnlinePlayers().map { it.name }
+                        buildList {
+                            addAll(Bukkit.getOnlinePlayers().map { it.name })
+                            addAll(
+                                teamManager.all().flatMap { team ->
+                                    team.members.map { Bukkit.getOfflinePlayer(it).name ?: it.toString() }
+                                },
+                            )
+                        }.distinct()
                     }
 
                     isAdmin && args[0].equals("team", true) && args[1].lowercase() in listOf("join", "delete") -> {
