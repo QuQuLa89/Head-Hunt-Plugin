@@ -21,6 +21,7 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import java.util.UUID
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class TreasureListenerSetModeTest {
@@ -53,6 +54,98 @@ class TreasureListenerSetModeTest {
 
         assertTrue(event.isCancelled)
         verify(player).sendMessage("§6[HeadHunt] §r§c登録済みの宝IDが複製された頭ブロックは設置できません。通常の頭ブロックを使用してください。")
+        verify(treasures, never()).register(location)
+    }
+
+    @Test
+    fun `onBlockPlace cancels duplicated registered treasure head even when setmode is off`() {
+        for (isAdmin in listOf(false, true)) {
+            val treasures = mock(TreasureManager::class.java)
+            val game = mock(GameManager::class.java)
+            val player = mockPlayer(isAdmin)
+            val location = mock(Location::class.java)
+            val block = mockSkullBlock(location)
+            val duplicatedId = UUID.randomUUID()
+
+            `when`(game.isSetModeEnabled(player.uniqueId)).thenReturn(false)
+            `when`(treasures.readTreasureId(block)).thenReturn(duplicatedId)
+            `when`(treasures.contains(duplicatedId)).thenReturn(true)
+
+            val event =
+                BlockPlaceEvent(
+                    block,
+                    mock(BlockState::class.java),
+                    block,
+                    mockItem(Material.PLAYER_HEAD),
+                    player,
+                    true,
+                    EquipmentSlot.HAND,
+                )
+
+            TreasureListener(treasures, game).onBlockPlace(event)
+
+            assertTrue(event.isCancelled)
+            verify(player).sendMessage("§6[HeadHunt] §r§c登録済みの宝IDが複製された頭ブロックは設置できません。通常の頭ブロックを使用してください。")
+            verify(treasures, never()).register(location)
+        }
+    }
+
+    @Test
+    fun `onBlockPlace cancels stale treasure head when setmode is off`() {
+        val treasures = mock(TreasureManager::class.java)
+        val game = mock(GameManager::class.java)
+        val player = mockPlayer(isAdmin = false)
+        val location = mock(Location::class.java)
+        val block = mockSkullBlock(location)
+        val staleId = UUID.randomUUID()
+
+        `when`(game.isSetModeEnabled(player.uniqueId)).thenReturn(false)
+        `when`(treasures.readTreasureId(block)).thenReturn(staleId)
+        `when`(treasures.contains(staleId)).thenReturn(false)
+
+        val event =
+            BlockPlaceEvent(
+                block,
+                mock(BlockState::class.java),
+                block,
+                mockItem(Material.PLAYER_HEAD),
+                player,
+                true,
+                EquipmentSlot.HAND,
+            )
+
+        TreasureListener(treasures, game).onBlockPlace(event)
+
+        assertTrue(event.isCancelled)
+        verify(player).sendMessage("§6[HeadHunt] §r§c宝IDが残った頭ブロックは通常モードでは設置できません。通常の頭ブロックを使用してください。")
+        verify(treasures, never()).register(location)
+    }
+
+    @Test
+    fun `onBlockPlace allows ordinary skull when setmode is off`() {
+        val treasures = mock(TreasureManager::class.java)
+        val game = mock(GameManager::class.java)
+        val player = mockPlayer(isAdmin = false)
+        val location = mock(Location::class.java)
+        val block = mockSkullBlock(location)
+
+        `when`(game.isSetModeEnabled(player.uniqueId)).thenReturn(false)
+        `when`(treasures.readTreasureId(block)).thenReturn(null)
+
+        val event =
+            BlockPlaceEvent(
+                block,
+                mock(BlockState::class.java),
+                block,
+                mockItem(Material.PLAYER_HEAD),
+                player,
+                true,
+                EquipmentSlot.HAND,
+            )
+
+        TreasureListener(treasures, game).onBlockPlace(event)
+
+        assertFalse(event.isCancelled)
         verify(treasures, never()).register(location)
     }
 
@@ -93,9 +186,11 @@ class TreasureListenerSetModeTest {
         verify(treasures, never()).register(location)
     }
 
-    private fun mockAdminPlayer(): Player = mock(Player::class.java).apply {
+    private fun mockAdminPlayer(): Player = mockPlayer(isAdmin = true)
+
+    private fun mockPlayer(isAdmin: Boolean): Player = mock(Player::class.java).apply {
         `when`(uniqueId).thenReturn(UUID.randomUUID())
-        `when`(hasPermission("headhunt.admin")).thenReturn(true)
+        `when`(hasPermission("headhunt.admin")).thenReturn(isAdmin)
     }
 
     private fun mockSkullBlock(location: Location): Block = mock(Block::class.java).apply {
