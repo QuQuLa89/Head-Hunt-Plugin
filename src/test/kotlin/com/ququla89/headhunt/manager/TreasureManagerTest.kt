@@ -18,6 +18,8 @@ import java.util.UUID
 import java.util.logging.Logger
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -73,6 +75,84 @@ class TreasureManagerTest {
         assertEquals(0, manager.size)
         assertNull(storedId)
         verify(pdc).remove(key)
+    }
+
+    @Test
+    fun `register replaces existing entry at same coordinates without creating duplicates`() {
+        val oldId = UUID.randomUUID()
+        val dataFile = tempDirectory.resolve("treasures.yml")
+        Files.writeString(
+            dataFile,
+            """
+            treasures:
+              $oldId:
+                world: world
+                x: 1
+                y: 64
+                z: 2
+            """.trimIndent(),
+        )
+
+        val world = mockWorld("world")
+        val block = mockSkullBlock(world, 1, 64, 2, null)
+        val skull = block.state as Skull
+        val pdc = skull.persistentDataContainer
+        var storedId: String? = null
+        `when`(pdc.get(key, PersistentDataType.STRING)).thenAnswer { storedId }
+        `when`(skull.update(true, false)).thenReturn(true)
+        org.mockito.Mockito
+            .doAnswer { inv ->
+                storedId = inv.getArgument(2, String::class.java)
+                null
+            }.`when`(pdc)
+            .set(
+                org.mockito.ArgumentMatchers.eq(key),
+                org.mockito.ArgumentMatchers.eq(PersistentDataType.STRING),
+                org.mockito.ArgumentMatchers.anyString(),
+            )
+
+        val manager = TreasureManager(dataFile.toFile(), key, logger, { if (it == "world") world else null })
+        manager.load()
+        assertEquals(1, manager.size)
+        assertTrue(manager.contains(oldId))
+
+        val registered = manager.register(Location(world, 1.0, 64.0, 2.0))
+        assertNotNull(registered)
+        assertNotEquals(oldId, registered.id)
+        assertEquals(1, manager.size)
+        assertFalse(manager.contains(oldId))
+        assertTrue(manager.contains(registered.id))
+        assertEquals(registered, manager.findAt(block))
+        assertTrue(manager.validateAll().isEmpty())
+    }
+
+    @Test
+    fun `register keeps existing entry at same coordinates when block state update fails`() {
+        val oldId = UUID.randomUUID()
+        val dataFile = tempDirectory.resolve("treasures.yml")
+        Files.writeString(
+            dataFile,
+            """
+            treasures:
+              $oldId:
+                world: world
+                x: 1
+                y: 64
+                z: 2
+            """.trimIndent(),
+        )
+
+        val world = mockWorld("world")
+        val block = mockSkullBlock(world, 1, 64, 2, null)
+        val skull = block.state as Skull
+        `when`(skull.update(true, false)).thenReturn(false)
+
+        val manager = TreasureManager(dataFile.toFile(), key, logger, { if (it == "world") world else null })
+        manager.load()
+
+        assertNull(manager.register(Location(world, 1.0, 64.0, 2.0)))
+        assertEquals(1, manager.size)
+        assertTrue(manager.contains(oldId))
     }
 
     @Test

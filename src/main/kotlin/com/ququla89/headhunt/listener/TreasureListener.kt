@@ -144,17 +144,24 @@ class TreasureListener(private val treasureManager: TreasureManager, private val
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     fun onBlockPlace(event: BlockPlaceEvent) {
-        val player = event.player
-        if (!gameManager.isSetModeEnabled(player.uniqueId)) return
-        if (!player.hasPermission("headhunt.admin")) return
         if (event.block.state !is Skull) return
 
+        val player = event.player
         val existingId = treasureManager.readTreasureId(event.block)
         if (existingId != null && treasureManager.contains(existingId)) {
             event.isCancelled = true
             player.sendMessage(PREFIX + "§c登録済みの宝IDが複製された頭ブロックは設置できません。通常の頭ブロックを使用してください。")
             return
         }
+
+        val isAdminInSetMode = gameManager.isSetModeEnabled(player.uniqueId) && player.hasPermission("headhunt.admin")
+        if (existingId != null && !isAdminInSetMode) {
+            event.isCancelled = true
+            player.sendMessage(PREFIX + "§c宝IDが残った頭ブロックは通常モードでは設置できません。通常の頭ブロックを使用してください。")
+            return
+        }
+
+        if (!isAdminInSetMode) return
 
         val treasure = treasureManager.register(event.block.location)
         if (treasure != null) {

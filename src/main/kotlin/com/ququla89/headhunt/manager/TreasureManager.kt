@@ -58,9 +58,15 @@ class TreasureManager(
         if (existingId != null && contains(existingId)) return null
 
         val id = UUID.randomUUID()
+        val treasure = Treasure.fromLocation(id, location)
         state.persistentDataContainer.set(treasureIdKey, PersistentDataType.STRING, id.toString())
         if (!state.update(true, false)) return null
-        val treasure = Treasure.fromLocation(id, location)
+        treasures.entries.removeIf { (_, existing) ->
+            existing.worldName == treasure.worldName &&
+                existing.x == treasure.x &&
+                existing.y == treasure.y &&
+                existing.z == treasure.z
+        }
         treasures[id] = treasure
         return treasure
     }
